@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Di luar gambar ikon, hanya terlihat saat ikonnya bergeser. -->
+    <color name="ic_launcher_background">#04271C</color>
+</resources>
