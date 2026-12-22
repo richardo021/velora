@@ -88,7 +88,7 @@ void main() {
     expect(store.moneyIn(store.cash), 0);
   });
 
-  test('gambar kartu dikenali dari nama akunnya', () {
+  test('bank dikenali dari nama akunnya', () {
     Brand? brand(String name, [AccountKind kind = AccountKind.bank]) =>
         Brand.of(Account(name: name, kind: kind));
     expect(brand('GoPay', AccountKind.wallet), Brand.gopay);

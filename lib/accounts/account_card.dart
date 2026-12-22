@@ -6,12 +6,12 @@ import '../core/preferences.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
 import 'account.dart';
-import 'brand.dart';
 import 'cash_card.dart';
 
 const _radius = 22.0;
 
-/// Muka kartu tanpa tulisan: gambar banknya, kartu tunai, atau kartu polos.
+/// Muka kartu tanpa tulisan: kartu tunai, atau kartu polos untuk akun lain.
+/// Tidak ada logo atau warna bank, karena itu milik banknya.
 class _Face extends StatelessWidget {
   const _Face(this.account, {required this.child});
 
@@ -20,7 +20,6 @@ class _Face extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = Brand.of(account);
     final corner = BorderRadius.circular(_radius);
     if (account.kind == AccountKind.cash) {
       return ClipRRect(
@@ -30,25 +29,11 @@ class _Face extends StatelessWidget {
     }
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: brand?.color,
-        gradient: brand == null
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: ColorScheme.of(context).hero,
-              )
-            : null,
-        image: brand == null
-            ? null
-            : DecorationImage(
-                image: AssetImage(brand.art),
-                fit: BoxFit.cover,
-                // Lambangnya di kiri atas, jadi di sana tidak boleh terpotong.
-                alignment: Alignment.topLeft,
-                // Gambarnya memuat logo bank, jadi tidak ikut di repositori
-                // publik. Tanpa gambar, kartunya cukup memakai warna bank.
-                onError: (_, _) {},
-              ),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: ColorScheme.of(context).hero,
+        ),
         borderRadius: corner,
       ),
       // Tepi yang terkena cahaya.
@@ -60,22 +45,14 @@ class _Face extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: corner,
-          child: CustomPaint(
-            painter: brand == null ? const _Rings() : null,
-            // Gambar bank sudah memuat tanda ini, tetapi di layar sempit sisi
-            // kanannya terpotong.
-            foregroundPainter: brand == null || isCramped(context)
-                ? _Contactless(brand?.ink ?? Colors.white)
-                : null,
-            child: child,
-          ),
+          child: CustomPaint(painter: const _Rings(), child: child),
         ),
       ),
     );
   }
 }
 
-/// Lingkaran samar di kartu polos, supaya tampak sekeluarga dengan kartu bank.
+/// Lingkaran samar di kartu polos, sekeluarga dengan lingkaran kartu tunai.
 class _Rings extends CustomPainter {
   const _Rings();
 
@@ -93,44 +70,6 @@ class _Rings extends CustomPainter {
 
   @override
   bool shouldRepaint(_Rings old) => false;
-}
-
-/// Tanda tempel di kanan atas, sebesar dan setempat dengan yang ada di gambar
-/// kartu bank.
-class _Contactless extends CustomPainter {
-  const _Contactless(this.ink);
-
-  /// Pusat lengkungannya dan jari-jari yang terbesar, dibanding lebar kartu.
-  static const _center = Offset(0.885, 0.098), _largest = 0.055;
-
-  /// Selebar ini dari tepi kanan, tidak boleh ada tulisan.
-  static const room = 0.13;
-
-  final Color ink;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final line = Paint()
-      ..color = ink
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = size.width * 0.0066;
-    for (var i = 1; i <= 4; i++) {
-      canvas.drawArc(
-        Rect.fromCircle(
-          center: _center * size.width,
-          radius: size.width * _largest * i / 4,
-        ),
-        -0.7,
-        1.4,
-        false,
-        line,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Contactless old) => old.ink != ink;
 }
 
 /// Isi kartu sebuah akun untuk pembaca layar.
@@ -199,21 +138,13 @@ class AccountCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  width:
-                      card.maxWidth *
-                          (account.kind == AccountKind.cash
-                              ? 1
-                              : 1 - _Contactless.room) -
-                      2 * side,
+                  width: card.maxWidth - 2 * side,
                   height: card.maxHeight * 0.26,
-                  // Di kartu bank, tempat ini sudah berisi lambangnya.
-                  child: Brand.of(account) != null
-                      ? null
-                      : FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.topLeft,
-                          child: _header(context),
-                        ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.topLeft,
+                    child: _header(context),
+                  ),
                 ),
                 Expanded(
                   child: FittedBox(
@@ -253,31 +184,17 @@ class AccountCard extends StatelessWidget {
     ],
   );
 
-  /// Nama akunnya sudah ada di atas, sebagai lambang atau tulisan. Lambang yang
-  /// sama di dua kartu masih perlu namanya.
-  bool _needsName(BuildContext context) {
-    final brand = Brand.of(account);
-    return brand != null &&
-        context.store.accounts.any(
-          (other) => other.id != account.id && Brand.of(other) == brand,
-        );
-  }
-
   List<Widget> _lines(BuildContext context) {
     final text = TextTheme.of(context);
-    final ink = Brand.of(account)?.ink ?? Colors.white;
-    final name = context.store.accountName(account);
     return [
       MoneyText(
-        _needsName(context)
-            ? context.t('Saldo $name', '$name balance')
-            : context.t('Saldo', 'Balance'),
-        style: text.bodyLarge?.copyWith(color: ink, fontSize: 16),
+        context.t('Saldo', 'Balance'),
+        style: text.bodyLarge?.copyWith(color: Colors.white, fontSize: 16),
       ),
       MoneyText(
         context.store.shownBalance(account.balance),
         style: text.headlineSmall?.copyWith(
-          color: ink,
+          color: Colors.white,
           fontSize: 30,
           letterSpacing: -0.3,
         ),

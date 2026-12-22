@@ -138,9 +138,10 @@ class SubPage extends StatelessWidget {
       bottomNavigationBar: bottom == null
           ? null
           : SafeArea(
-              minimum: const EdgeInsets.only(bottom: 16),
               child: Padding(
-                padding: padding.copyWith(top: 12, bottom: 0),
+                // Jaraknya di atas bilah navigasi HP, bukan di dalamnya, supaya
+                // tombolnya tidak menempel di tepi bawah layar.
+                padding: padding.copyWith(top: 12, bottom: 16),
                 child: bottom,
               ),
             ),

@@ -57,6 +57,30 @@ void main() {
     });
   }
 
+  testWidgets('tombol simpan dan totalnya berjarak dari tepi bawah HP', (
+    tester,
+  ) async {
+    // Bilah navigasi gestur di bawah layar.
+    const size = Size(360, 640), bar = 24.0;
+    tester.view
+      ..padding = const FakeViewPadding(bottom: bar)
+      ..viewPadding = const FakeViewPadding(bottom: bar);
+    await tester.openApp(size: size);
+    // Total ada di samping atau di atas tombolnya, jadi cukup tombolnya diukur.
+    void expectGap(String page) => expect(
+      tester.getRect(find.widgetWithText(FilledButton, 'Simpan')).bottom,
+      lessThanOrEqualTo(size.height - bar - 16),
+      reason: page,
+    );
+
+    await tester.tapText('Uang keluar');
+    expectGap('Catat');
+    await tester.goBack();
+    await tester.tapText('Scan struk');
+    await tester.tapText('Ambil foto');
+    expectGap('Periksa struk');
+  });
+
   testWidgets('pajak yang sudah termasuk di harga diberi keterangan', (
     tester,
   ) async {

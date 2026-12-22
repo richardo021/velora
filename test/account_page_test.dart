@@ -214,8 +214,8 @@ void main() {
     }
     await tester.openApp();
     await tester.openAccounts();
-    expect(onCard('Saldo BRI Simpedes'), findsOne);
-    expect(onCard('Saldo BRI Britama'), findsOne);
+    expect(onCard('BRI Simpedes'), findsOne);
+    expect(onCard('BRI Britama'), findsOne);
   });
 
   testWidgets('akun yang masih berisi dihapus dengan memindahkan uang dan '

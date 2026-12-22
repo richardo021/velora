@@ -55,6 +55,3 @@ catatan*.json
 # Aplikasi yang sudah jadi dibagikan sendiri, bukan lewat kode.
 *.apk
 *.aab
-
-# Gambar kartu bank memuat logo milik bank, jadi hanya disimpan di laptop.
-assets/cards/*.webp

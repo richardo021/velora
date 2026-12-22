@@ -3,7 +3,6 @@ import 'dart:ui' show PictureRecorder;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:money_app/accounts/brand.dart';
 import 'package:money_app/accounts/cash_card.dart';
 import 'package:money_app/core/theme.dart';
 import 'package:money_app/home/balance_hero.dart';
@@ -14,16 +13,6 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  test('tulisan di atas kartu rekening mudah dibaca', () {
-    for (final brand in Brand.values) {
-      expect(
-        _contrast(brand.ink, brand.color),
-        greaterThanOrEqualTo(4.5),
-        reason: brand.title,
-      );
-    }
-  });
-
   testWidgets('tulisan di atas lukisan kartu tunai mudah dibaca', (
     tester,
   ) async {
